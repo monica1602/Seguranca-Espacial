@@ -113,7 +113,7 @@ function tabelas(L, y, cor) {
 function diferenca(L = filtradas(), y = $('y').value, cor = $('cor').value) {
   const a = $('ga').value; const b = $('gb').value;
   if (!cor || !a || a === b) { $('dif').textContent = 'Escolha dois grupos diferentes.'; return; }
-  const d = diferencaMedias(L.filter((l) => String(l[cor]) === a).map((l) => l[y]), L.filter((l) => String(l[cor]) === b).map((l) => l[y]));
+  const d = diferencaMedias(L.filter((l) => String(l[cor] ?? '(vazio)') === a).map((l) => l[y]), L.filter((l) => String(l[cor] ?? '(vazio)') === b).map((l) => l[y]));
   $('dif').innerHTML = d
     ? `Média de ${esc(rot(y))}: <b>${esc(a)}</b> − <b>${esc(b)}</b> = <b>${fmt(d.diferenca, 3)}</b> (IC 95% aproximado: ${fmt(d.ic95[0], 3)} a ${fmt(d.ic95[1], 3)}; n = ${d.na} e ${d.nb}). ${d.significativa ? 'O intervalo não inclui zero: diferença estatisticamente detectável neste conjunto.' : 'O intervalo inclui zero: não há diferença detectável neste conjunto.'}`
     : 'Poucos dados nos grupos para comparar.';

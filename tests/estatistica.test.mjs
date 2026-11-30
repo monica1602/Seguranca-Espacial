@@ -10,6 +10,13 @@ test('lê CSV com vírgula, aspas e ausentes', () => {
   assert.equal(linhas[1].a, 2.5);
 });
 
+test('lê CSV com célula multilinha e aspas escapadas', () => {
+  const { linhas } = lerCSV('id,nota\n1,"linha 1\nlinha 2"\n2,"PMMA ""fino"""\n');
+  assert.equal(linhas.length, 2);
+  assert.equal(linhas[0].nota, 'linha 1\nlinha 2');
+  assert.equal(linhas[1].nota, 'PMMA "fino"');
+});
+
 test('lê CSV com ponto e vírgula e decimal com vírgula', () => {
   const { linhas } = lerCSV('o2;taxa\n21;1,5\n16;0,8');
   assert.deepEqual(linhas, [{ o2: 21, taxa: 1.5 }, { o2: 16, taxa: 0.8 }]);

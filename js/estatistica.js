@@ -1,25 +1,30 @@
 // Funções de análise exploratória usadas no painel de dados (equivalentes simples de Pandas/NumPy).
 
 export function lerCSV(texto) {
-  const linhas = texto.replace(/\r/g, '').split('\n').filter((l) => l.trim());
-  if (!linhas.length) return { colunas: [], linhas: [] };
-  const sep = (linhas[0].match(/;/g) || []).length > (linhas[0].match(/,/g) || []).length ? ';' : ',';
-  const partir = (l) => {
-    const out = []; let atual = ''; let aspas = false;
-    for (const c of l) {
-      if (c === '"') aspas = !aspas;
-      else if (c === sep && !aspas) { out.push(atual); atual = ''; } else atual += c;
-    }
-    out.push(atual);
-    return out.map((v) => v.trim());
-  };
-  const colunas = partir(linhas[0]);
-  const dados = linhas.slice(1).map((l) => {
-    const v = partir(l); const o = {};
+  const t = texto.replace(/\r\n?/g, '\n');
+  const primeira = t.split('\n').find((l) => l.trim()) || '';
+  const sep = (primeira.match(/;/g) || []).length > (primeira.match(/,/g) || []).length ? ';' : ',';
+  const regs = []; let reg = []; let campo = ''; let aspas = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (aspas) {
+      if (c !== '"') campo += c;
+      else if (t[i + 1] === '"') { campo += '"'; i++; } else aspas = false;
+    } else if (c === '"') aspas = true;
+    else if (c === sep) { reg.push(campo); campo = ''; }
+    else if (c === '\n') { reg.push(campo); regs.push(reg); reg = []; campo = ''; }
+    else campo += c;
+  }
+  if (campo || reg.length) { reg.push(campo); regs.push(reg); }
+  const validos = regs.filter((r) => r.some((v) => v.trim()));
+  if (!validos.length) return { colunas: [], linhas: [] };
+  const colunas = validos[0].map((c) => c.trim());
+  const dados = validos.slice(1).map((v) => {
+    const o = {};
     colunas.forEach((c, i) => {
-      const bruto = v[i] ?? '';
-      const t = sep === ';' ? bruto.replace(',', '.') : bruto;
-      o[c] = bruto === '' ? null : /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t) ? Number(t) : bruto;
+      const bruto = (v[i] ?? '').trim();
+      const n = sep === ';' ? bruto.replace(',', '.') : bruto;
+      o[c] = bruto === '' ? null : /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(n) ? Number(n) : bruto;
     });
     return o;
   });

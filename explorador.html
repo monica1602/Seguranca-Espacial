@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorador de experimentos – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Explorador de experimentos da NASA</h1>
+  <p class="sub">Investigações de combustão em microgravidade e gravidade parcial. Cada cartão mostra variáveis, aplicação, situação dos dados e trechos citados do NTRS.</p>
+  <div class="busca">
+    <label class="sr" for="q">Buscar</label>
+    <input id="q" type="search" placeholder="Busque por tema: oxigênio, fumaça, gotículas, PMMA, extinção…">
+    <select id="fase" aria-label="Fase do combustível"></select>
+    <select id="tema" aria-label="Tema"></select>
+    <select id="status" aria-label="Situação"></select>
+  </div>
+  <p id="contagem" class="sub"></p>
+  <div class="grade" id="lista"></div>
+
+  <h2 id="comparar">Comparar dois experimentos</h2>
+  <p class="sub">Escolha dois experimentos. A tabela mostra só informações catalogadas; diferenças de plataforma, escala e combustível limitam comparações diretas de resultados.</p>
+  <div class="busca"><select id="a" aria-label="Experimento A"></select><select id="b" aria-label="Experimento B"></select></div>
+  <div class="tabela-rolagem"><table id="tabela-comp"></table></div>
+  <div class="aviso-box" id="aviso-comp"></div>
+</main>
+<div class="modal-fundo" id="modal" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
+  <div class="modal"><button class="botao sec fechar" id="fechar" aria-label="Fechar">✕</button><div id="ficha"></div></div>
+</div>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-explorador.js"></script>
+</body>
+</html>

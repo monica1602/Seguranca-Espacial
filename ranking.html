@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ranking – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Comparação, ranking e as 3 melhores</h1>
+  <p class="sub">Pontuação ponderada de 0 a 100 a partir de notas de 1 a 5 estimadas pela equipe. Ajuste os pesos para ver como o ranking muda.</p>
+  <div class="demo">
+    <div><div class="tabela-rolagem"><table id="tabela"></table></div></div>
+    <aside class="cartao"><h3>Pesos dos critérios</h3><div id="pesos"></div><button class="botao sec" id="padrao" type="button">Restaurar pesos</button></aside>
+  </div>
+  <h2>As três melhores</h2>
+  <div class="grade g3" id="top3"></div>
+  <h2>Recomendação</h2>
+  <div class="info-box">Combinar a <b>proposta 1</b> (assistente com fontes) com a <b>proposta 2</b> (laboratório de dados), usando a base de evidências também na <b>proposta 3</b> (Lua e Marte). Este site é o protótipo dessa combinação: <a href="assistente.html">assistente</a>, <a href="dados.html">dados</a> e <a href="habitats.html">Lua e Marte</a>.</div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module">
+  import { SOLUCOES, CRITERIOS, DESTAQUES } from './js/solucoes.js';
+  import { ranking, PESOS_PADRAO } from './js/motor.js';
+  import { esc } from './js/util.js';
+  const $ = (id) => document.getElementById(id);
+  let pesos = { ...PESOS_PADRAO };
+  const desenharPesos = () => { $('pesos').innerHTML = CRITERIOS.map((c) => `<div class="controle"><label for="p-${c.chave}">${c.nome}<b>${pesos[c.chave]}%</b></label><input type="range" id="p-${c.chave}" data-c="${c.chave}" min="0" max="40" step="5" value="${pesos[c.chave]}"></div>`).join(''); };
+  function desenhar() {
+    const R = ranking(SOLUCOES, pesos);
+    $('tabela').innerHTML = `<thead><tr><th>#</th><th>Proposta</th>${CRITERIOS.map((c) => `<th title="${c.nome}">${c.nome.split(' ')[0]}</th>`).join('')}<th>Pontos</th></tr></thead><tbody>${R.map((s, i) => `<tr><td>${i + 1}º</td><td><a href="solucoes.html?id=${s.id}">${s.icone} ${esc(s.nomeEn)}</a></td>${CRITERIOS.map((c) => `<td class="n n${s.notas[c.chave]}">${s.notas[c.chave]}</td>`).join('')}<td style="min-width:110px"><b>${s.pontos.toFixed(0)}</b><div class="barra-pont"><div style="width:${s.pontos}%"></div></div></td></tr>`).join('')}</tbody>`;
+    const rotulo = Object.fromEntries(Object.values(DESTAQUES).map((d) => [d.id, d.titulo]));
+    $('top3').innerHTML = R.slice(0, 3).map((s, i) => `<article class="cartao destaque"><div class="icone">${s.icone}</div><span class="selo ok">${i + 1}º · ${s.pontos.toFixed(0)} pontos</span>${rotulo[s.id] ? `<span class="selo">${rotulo[s.id]}</span>` : ''}<h3>${esc(s.nome)}</h3><p>${esc(s.justificativa)}</p><p><small><b>MVP:</b> ${esc(s.mvp)}</small></p></article>`).join('');
+  }
+  $('pesos').addEventListener('input', (e) => { pesos[e.target.dataset.c] = Number(e.target.value); e.target.previousElementSibling.querySelector('b').textContent = `${e.target.value}%`; desenhar(); });
+  $('padrao').addEventListener('click', () => { pesos = { ...PESOS_PADRAO }; desenharPesos(); desenhar(); });
+  desenharPesos(); desenhar();
+</script>
+</body>
+</html>

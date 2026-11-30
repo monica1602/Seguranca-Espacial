@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratório de dados – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7" crossorigin="anonymous" charset="utf-8" defer></script>
+</head>
+<body>
+<main>
+  <h1>Laboratório de análise de combustão</h1>
+  <p class="sub">Filtros, gráficos e estatística exploratória de ensaios de propagação de chama. Use o conjunto de demonstração ou carregue um CSV próprio (por exemplo, exportado do NASA PSI).</p>
+  <div class="aviso-box" id="origem"></div>
+
+  <div class="busca" id="filtros"></div>
+  <div class="busca">
+    <label>Eixo X <select id="x"></select></label>
+    <label>Eixo Y <select id="y"></select></label>
+    <label>Cor por <select id="cor"></select></label>
+    <label class="botao sec" for="arquivo" style="cursor:pointer">📂 Carregar CSV</label>
+    <input id="arquivo" type="file" accept=".csv,text/csv" class="sr">
+    <button class="botao sec" id="restaurar" type="button">Voltar aos dados de demonstração</button>
+  </div>
+
+  <div class="indicadores" id="indicadores"></div>
+  <div id="g-disp" class="grafico" role="img" aria-label="Gráfico de dispersão"></div>
+  <p class="sub" id="leitura"></p>
+
+  <div class="duas">
+    <div><h2>Mapa de extinção</h2><div id="g-mapa" class="grafico" role="img" aria-label="Mapa de extinção por fluxo e oxigênio"></div></div>
+    <div><h2>Distribuição por grupo</h2><div id="g-caixa" class="grafico" role="img" aria-label="Distribuição por grupo"></div></div>
+  </div>
+
+  <h2>Estatística por grupo</h2>
+  <div class="tabela-rolagem"><table id="tab-grupos"></table></div>
+
+  <h2>Diferença entre dois grupos</h2>
+  <div class="busca"><select id="ga" aria-label="Grupo A"></select><select id="gb" aria-label="Grupo B"></select></div>
+  <p id="dif"></p>
+
+  <h2>Qualidade dos dados</h2>
+  <div class="duas"><div><h3>Valores ausentes</h3><div class="tabela-rolagem"><table id="tab-ausentes"></table></div></div>
+  <div><h3>Valores atípicos (|z| &gt; 3) no eixo Y</h3><div class="tabela-rolagem"><table id="tab-atipicos"></table></div></div></div>
+
+  <div class="info-box"><b>Análise exploratória, não previsão validada.</b> Correlação não é causalidade; a regressão linear é só uma tendência descritiva. Antes de usar dados reais, padronize unidades e confira as condições de cada ensaio. O script <code>analise/gerar_dados_simulados.py</code> (Pandas/NumPy) mostra como o conjunto de demonstração foi criado.</div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-dados.js"></script>
+</body>
+</html>

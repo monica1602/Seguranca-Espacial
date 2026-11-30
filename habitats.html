@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lua e Marte – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Explorador de segurança lunar e marciana</h1>
+  <p class="sub">Cenários hipotéticos de missões futuras ligados às evidências existentes. O objetivo é mostrar <b>o que já sabemos, o que é hipótese e o que ainda falta testar</b> – não prever o comportamento do fogo.</p>
+  <div class="aviso-box"><b>Microgravidade ≠ gravidade parcial.</b> A ISS e o Cygnus estão em microgravidade (quase 0 g). A Lua tem cerca de 0,17 g e Marte cerca de 0,38 g. Nessas condições ainda há empuxo, e o fogo pode se comportar de forma diferente tanto da Terra quanto da ISS. Os resultados da ISS não devem ser aplicados diretamente.</div>
+
+  <h2>Cenários</h2>
+  <p class="sub"><span class="semaforo verde"></span>várias investigações · <span class="semaforo amarelo"></span>evidência parcial · <span class="semaforo vermelho"></span>quase sem dados diretos</p>
+  <div class="grade g3" id="cenarios"></div>
+
+  <h2>Matriz de cobertura</h2>
+  <p class="sub">Quantas investigações do catálogo cobrem cada combinação de gravidade e tipo de combustível. Células vazias são lacunas do catálogo (podem existir estudos fora dele).</p>
+  <div class="tabela-rolagem"><table id="matriz"></table></div>
+
+  <h2>Lacunas científicas prioritárias</h2>
+  <ul id="lacunas"></ul>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module">
+  import { EXPERIMENTOS, FASES } from './js/experimentos.js';
+  import { esc, linkRef } from './js/util.js';
+
+  const C = [
+    { icone: '🛰️', nome: 'Espaçonave em órbita (ISS)', g: 'Microgravidade', cor: 'verde',
+      ev: [['BASS, BASS-II e FLEX estudaram inflamabilidade, extinção e supressão em módulos de pesquisa da ISS.', '20210011385'], ['As chamas em microgravidade são sensíveis à ventilação em fluxos baixos (0–5 cm/s).', '20140011099']],
+      risco: 'Chamas fracas e azuis podem crescer rapidamente se a ventilação aumentar.', lacuna: 'Escala real de incêndio dentro da ISS não pode ser testada por segurança.' },
+    { icone: '📦', nome: 'Veículo de carga (Cygnus)', g: 'Microgravidade', cor: 'verde',
+      ev: [['Saffire testou incêndios em grande escala no Cygnus após o desacoplamento, sem risco à tripulação.', '20170000230'], ['O Saffire VI estudou propagação concorrente em amostras de 41 cm.', '20240007488']],
+      risco: 'Gases tóxicos (CO, HCN, HCl) e fumaça em volume fechado.', lacuna: 'Disponibilidade pública dos dados brutos do Saffire não verificada neste site.' },
+    { icone: '🌙', nome: 'Habitat lunar', g: '≈ 0,17 g', cor: 'amarelo',
+      ev: [['Voos parabólicos com 0,05 a 0,6 g mostraram que inflamabilidade e propagação dependem do nível de gravidade.', '19930040901'], ['Gravidade parcial e oxigênio mais alto no habitat lunar são desafios adicionais.', '20210022403']],
+      risco: '<b>Hipótese:</b> atmosfera com mais O₂ e pressão menor pode ampliar a faixa de materiais inflamáveis.', lacuna: 'Testes longos em 0,17 g, poeira lunar, materiais de habitat e supressão.' },
+    { icone: '🚙', nome: 'Veículo pressurizado lunar', g: '≈ 0,17 g', cor: 'vermelho',
+      ev: [['Missões de exploração trazem longas durações, dormência, mais O₂, gravidade parcial e poeira.', '20205000063']],
+      risco: '<b>Hipótese:</b> volume pequeno e pouca ventilação podem reduzir o tempo de reação.', lacuna: 'Quase nenhum dado de combustão para esse ambiente específico.' },
+    { icone: '🔴', nome: 'Habitat marciano', g: '≈ 0,38 g', cor: 'vermelho',
+      ev: [['A pesquisa de supressão em gravidade reduzida foi pouca, porque o programa priorizou controle de materiais e ignição.', '20010074098'], ['Os voos parabólicos incluíram níveis marcianos, mas por poucos segundos.', '19930040901']],
+      risco: '<b>Hipótese:</b> missões longas sem resgate exigem supressão e detecção muito confiáveis.', lacuna: 'Supressão, detecção e materiais em 0,38 g por longos períodos.' },
+  ];
+  document.getElementById('cenarios').innerHTML = C.map((c) => `<article class="cartao">
+    <div class="icone">${c.icone}</div><span class="selo">${c.g}</span>
+    <h3><span class="semaforo ${c.cor}"></span>${c.nome}</h3>
+    <ul>${c.ev.map(([t, r]) => `<li><span class="tipo fato">Fato citado</span>${esc(t)} ${linkRef(r)}</li>`).join('')}</ul>
+    <p><span class="tipo inferencia">Risco potencial</span>${c.risco}</p>
+    <p><span class="tipo lacuna">Lacuna</span>${esc(c.lacuna)}</p></article>`).join('');
+
+  const ehParcial = (e) => e.temas.includes('gravidade');
+  const grav = [['Microgravidade', (e) => !ehParcial(e)], ['Gravidade parcial (Lua/Marte)', ehParcial]];
+  document.getElementById('matriz').innerHTML = `<thead><tr><th>Gravidade</th>${Object.values(FASES).map((f) => `<th>${f}</th>`).join('')}</tr></thead><tbody>${grav.map(([n, f]) => `<tr><th scope="row">${n}</th>${Object.keys(FASES).map((k) => {
+    const L = EXPERIMENTOS.filter((e) => f(e) && e.fases.includes(k));
+    return `<td class="n ${L.length >= 3 ? 'n5' : L.length ? 'n3' : 'n1'}" title="${esc(L.map((e) => e.sigla).join(', '))}">${L.length}<br><small>${esc(L.map((e) => e.sigla).join(', ')) || 'lacuna'}</small></td>`;
+  }).join('')}</tr>`).join('')}</tbody>`;
+
+  document.getElementById('lacunas').innerHTML = [
+    'Combustão de sólidos, líquidos e gases em 0,17 g e 0,38 g por mais que alguns segundos.',
+    'Efeito combinado de oxigênio elevado e pressão reduzida, proposto para habitats de exploração.',
+    'Comportamento da fumaça e desempenho de detectores em gravidade parcial.',
+    'Eficácia de agentes supressores em gravidade reduzida.',
+    'Interação de poeira lunar/marciana com ignição, detecção e filtros.',
+    'Acesso aberto e padronizado aos dados brutos dos experimentos (verificar no NASA PSI).',
+  ].map((l) => `<li><span class="tipo lacuna">Lacuna</span>${l}</li>`).join('');
+</script>
+</body>
+</html>

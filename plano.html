@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plano e MVP – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Arquitetura, MVP e plano de execução</h1>
+  <p class="sub">Plano para a solução recomendada: SpaceFire AI (proposta 1) + Microgravity Fire Analytics (proposta 2), com o módulo Lua e Marte (proposta 3).</p>
+
+  <h2>Arquitetura</h2>
+<pre>
+Fontes oficiais                Preparação (Python)                  Aplicação
+───────────────                ───────────────────                  ─────────
+NASA NTRS (API de citações) ─► coleta + limpeza + deduplicação ─┐
+NASA PSI (cadastro, CSV)    ─► padronização de unidades (Pandas) ├─► base curada (JSON/CSV)
+Publicações e relatórios    ─► extração de metadados e trechos ─┘        │
+                                                                         ├─► Busca (BM25 hoje; embeddings depois)
+                                                                         ├─► Assistente RAG (resposta extrativa + citações)
+                                                                         ├─► Painel de dados (Plotly)
+                                                                         └─► Lua e Marte (cenários + lacunas)
+</pre>
+  <div class="info-box"><b>Hoje (protótipo estático):</b> HTML, CSS e JavaScript puros, BM25 local, RAG extrativo e Plotly.js – sem servidor e sem custo. <b>Próxima versão:</b> FastAPI + embeddings multilíngues (sentence-transformers) + índice vetorial (FAISS/Chroma) + LLM restrito aos trechos recuperados, com verificação automática das citações.</div>
+
+  <h2>IA e aprendizado de máquina: o que faz sentido</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Técnica</th><th>Uso</th><th>Viabilidade em 48 h</th><th>Limitação</th></tr></thead>
+    <tbody>
+      <tr><td>RAG (recuperação + geração)</td><td>Responder perguntas com citações</td><td class="n n5">Alta (extrativo)</td><td>LLM pode alucinar; exigir citação por frase</td></tr>
+      <tr><td>Busca semântica</td><td>Encontrar trechos por significado</td><td class="n n4">Média-alta</td><td>Termos técnicos em inglês; validar com gabarito</td></tr>
+      <tr><td>Regressão / correlação</td><td>Tendências entre O₂, fluxo e propagação</td><td class="n n5">Alta</td><td>Exploratória; poucos pontos reais</td></tr>
+      <tr><td>Agrupamento (k-means)</td><td>Agrupar condições experimentais</td><td class="n n4">Média</td><td>Resultados dependem da padronização</td></tr>
+      <tr><td>Classificação (queima/extinção)</td><td>Mapa de inflamabilidade</td><td class="n n3">Baixa-média</td><td>Não usar fora do domínio dos dados</td></tr>
+      <tr><td>Explicabilidade (SHAP)</td><td>Mostrar quais variáveis pesam</td><td class="n n3">Média</td><td>Explica o modelo, não a física</td></tr>
+      <tr><td>Visão computacional</td><td>Medir chamas em vídeo</td><td class="n n2">Baixa</td><td>Vídeos e calibração</td></tr>
+    </tbody></table></div>
+
+  <h2>Cinco modelos de dashboard</h2>
+  <div class="grade">
+    <article class="cartao"><h3>1. Explorador de experimentos</h3><p>Busca, filtros por fase/tema/situação, ficha com evidências e comparação lado a lado. <a href="explorador.html">Abrir</a></p></article>
+    <article class="cartao"><h3>2. Inflamabilidade</h3><p>Dispersão O₂ × taxa, mapa fluxo × O₂ por resultado, distribuição por material. <a href="dados.html">Abrir</a></p></article>
+    <article class="cartao"><h3>3. Detecção de incêndio</h3><p>Experimentos de fumaça (SAME, SAME-R, DAFT) e sensores. <a href="explorador.html?q=fumaça detecção">Abrir</a></p></article>
+    <article class="cartao"><h3>4. Habitats lunares e marcianos</h3><p>Cenários com semáforo de evidência, matriz de cobertura e lacunas. <a href="habitats.html">Abrir</a></p></article>
+    <article class="cartao"><h3>5. Assistente científico</h3><p>Perguntas em português com fatos, inferências, limites e transparência da busca. <a href="assistente.html">Abrir</a></p></article>
+  </div>
+
+  <h2>MVP de 48 horas</h2>
+  <div class="linha-tempo">
+    <div class="etapa"><h3>0–8 h · Base de evidências</h3><p>Selecionar 30–50 documentos do NTRS, escrever trechos curtos com referência, catalogar 15 investigações.</p></div>
+    <div class="etapa"><h3>8–20 h · Busca e assistente</h3><p>Índice BM25 com sinônimos em português, respostas extrativas, níveis de evidência e recusa sem evidência.</p></div>
+    <div class="etapa"><h3>20–32 h · Painel de dados</h3><p>CSV (PSI se acessível; senão simulado e rotulado), gráficos Plotly, correlação, regressão, ausentes e atípicos.</p></div>
+    <div class="etapa"><h3>32–40 h · Lua e Marte</h3><p>Cenários, matriz de cobertura e lacunas, com avisos de microgravidade × gravidade parcial.</p></div>
+    <div class="etapa"><h3>40–48 h · Testes e apresentação</h3><p>Testes automáticos, revisão de fontes, acessibilidade, vídeo de 5 minutos.</p></div>
+  </div>
+
+  <h2>Cronograma após o desafio</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Fase</th><th>Duração</th><th>Entregas</th></tr></thead>
+    <tbody>
+      <tr><td>1. Dados reais</td><td>2–4 semanas</td><td>Cadastro no PSI, download e padronização de conjuntos de combustão</td></tr>
+      <tr><td>2. Busca semântica</td><td>2 semanas</td><td>Embeddings, índice vetorial, gabarito de 50 perguntas</td></tr>
+      <tr><td>3. LLM com citações</td><td>3 semanas</td><td>Geração restrita aos trechos, verificação automática de citações</td></tr>
+      <tr><td>4. Validação</td><td>contínua</td><td>Revisão por especialistas em combustão</td></tr>
+    </tbody></table></div>
+
+  <h2>Roteiro de demonstração (5 minutos)</h2>
+  <ol>
+    <li><b>0:00–0:40 – Problema:</b> por que o fogo é diferente no espaço e por que rastreabilidade importa (<a href="index.html">início</a>).</li>
+    <li><b>0:40–1:40 – Explorador:</b> buscar “oxigênio”, abrir BASS-II, comparar com Saffire.</li>
+    <li><b>1:40–3:00 – Assistente:</b> perguntar “Como o fluxo de ar influencia as chamas?”, clicar em uma citação do NTRS, mostrar a recusa com “receita de bolo”.</li>
+    <li><b>3:00–4:10 – Dados:</b> filtrar por material, ver correlação e mapa de extinção, reforçar o rótulo de dados simulados.</li>
+    <li><b>4:10–5:00 – Lua e Marte:</b> semáforo, lacunas e próximos passos.</li>
+  </ol>
+
+  <h2>Impacto, riscos e limitações</h2>
+  <div class="duas">
+    <div class="cartao"><h3>Impacto esperado</h3><ul><li>Menos tempo para encontrar evidências.</li><li>Decisões com fonte visível.</li><li>Lacunas claras para orientar novos experimentos.</li><li>Material educativo em português.</li></ul></div>
+    <div class="cartao"><h3>Riscos e limitações</h3><ul><li>Base curada pequena (32 documentos, só resumos).</li><li>Dados do painel são simulados até a integração do PSI.</li><li>Busca lexical pode perder sinônimos não previstos.</li><li>Nada aqui é certificação de segurança.</li></ul></div>
+  </div>
+</main>
+<script type="module" src="js/layout.js"></script>
+</body>
+</html>

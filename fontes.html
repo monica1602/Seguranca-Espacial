@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fontes e método – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Fontes, método e variáveis</h1>
+
+  <h2>Fontes oficiais</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Fonte</th><th>O que é</th><th>Como foi usada</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://ntrs.nasa.gov/" target="_blank" rel="noopener">NASA Technical Reports Server (NTRS)</a></td><td>Repositório de relatórios, artigos e apresentações da NASA</td><td>Metadados e resumos consultados pela API pública de citações; cada trecho do site aponta para o documento</td></tr>
+      <tr><td><a href="https://science.nasa.gov/biological-physical/data/" target="_blank" rel="noopener">NASA Physical Sciences Informatics (PSI)</a></td><td>Arquivo de dados de ciências físicas em microgravidade (inclui combustão)</td><td>Ainda <b>não integrado</b>: o acesso aos dados exige cadastro. A disponibilidade de dados brutos por experimento é marcada como “não verificada”</td></tr>
+      <tr><td><a href="https://osdr.nasa.gov/bio/" target="_blank" rel="noopener">NASA Open Science Data Repository (OSDR)</a></td><td>Repositório aberto de dados científicos espaciais</td><td>Citado como fonte futura; foco atual em biologia, não em combustão</td></tr>
+    </tbody></table></div>
+
+  <h2>Método</h2>
+  <ol>
+    <li><b>Seleção:</b> busca no NTRS por nomes de experimentos (BASS, Saffire, SAME, FLEX, ACME, SPICE, SLICE, SoFIE…) e temas (gravidade parcial, supressão, detecção).</li>
+    <li><b>Verificação:</b> cada identificador foi conferido na API do NTRS (título e autores). Itens não encontrados – como FLEX-2, CFI, LUCI e FM2 – ficam como “verificar” ou fora do catálogo.</li>
+    <li><b>Trechos:</b> frases curtas em português resumindo os resumos públicos, sem acrescentar resultados.</li>
+    <li><b>Recuperação:</b> BM25 com remoção de acentos, radicais simples e sinônimos em português.</li>
+    <li><b>Resposta:</b> só trechos recuperados viram “fatos”; inferências são textos fixos e rotulados; sem evidência suficiente, não há resposta.</li>
+    <li><b>Nível de evidência:</b> conta quantos documentos distintos sustentam a resposta (1 = fraca, 2 = limitada, 3+ = moderada). Não mede qualidade científica.</li>
+    <li><b>Dados:</b> o conjunto do painel é <span class="tipo simulado">simulado</span>, gerado por <code>analise/gerar_dados_simulados.py</code>.</li>
+  </ol>
+
+  <h2>Variáveis de combustão</h2>
+  <div class="tabela-rolagem"><table>
+    <thead><tr><th>Variável</th><th>Por que importa</th><th>Onde aparece</th></tr></thead>
+    <tbody id="variaveis"></tbody></table></div>
+
+  <h2>Situação das investigações</h2>
+  <div class="tabela-rolagem"><table id="situacao"></table></div>
+
+  <h2>Referências (<span id="nrefs"></span>)</h2>
+  <ol id="refs"></ol>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module">
+  import { REFERENCIAS } from './js/referencias.js';
+  import { EXPERIMENTOS, STATUS } from './js/experimentos.js';
+  import { esc, refCompleta } from './js/util.js';
+  const V = [
+    ['Concentração de O₂', 'Define se o material sustenta a chama e a velocidade de propagação', 'BASS-II, FLEX, SoFIE, BRE'],
+    ['Pressão', 'Habitats de exploração podem usar pressão menor e mais O₂', 'FLEX, SoFIE'],
+    ['Fluxo de ar (ventilação)', 'Sem empuxo, é o principal fornecedor de oxigênio', 'BASS, BASS-II, Saffire'],
+    ['Combustível e material', 'Tecidos, PMMA, gotículas e gases queimam de forma diferente', 'BASS-II, Saffire, FLEX, ACME'],
+    ['Geometria e espessura', 'Amostras finas e espessas têm limites distintos', 'BASS-II, Saffire VI'],
+    ['Temperatura e calor liberado', 'Indicam intensidade e radiação da chama', 'BASS-II, SPICE'],
+    ['Ignição e extinção', 'Limites de sopro e de baixo fluxo; chamas frias', 'BASS-II, FLEX'],
+    ['Fumaça e aerossóis', 'Base para projetar detectores', 'SAME, SAME-R, DAFT'],
+    ['Composição de gases', 'Toxicidade (CO, HCN, HCl) e consumo de O₂', 'Saffire (CPM), BASS-II'],
+    ['Gravidade', 'Micro × parcial mudam o transporte de calor e massa', 'Voos parabólicos, ISS'],
+    ['Sensores e incertezas', 'Resolução e calibração limitam conclusões', 'BASS-II, DAFT'],
+  ];
+  document.getElementById('variaveis').innerHTML = V.map((v) => `<tr>${v.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('');
+  document.getElementById('situacao').innerHTML = `<thead><tr><th>Investigação</th><th>Situação</th><th>Dados</th></tr></thead><tbody>${EXPERIMENTOS.map((e) => `<tr><td><a href="explorador.html?id=${e.id}">${esc(e.sigla)}</a></td><td>${STATUS[e.status]}</td><td>${esc(e.dados)}</td></tr>`).join('')}</tbody>`;
+  const ids = Object.keys(REFERENCIAS);
+  document.getElementById('nrefs').textContent = ids.length;
+  document.getElementById('refs').innerHTML = ids.map((id) => `<li>${refCompleta(id)}</li>`).join('');
+</script>
+</body>
+</html>

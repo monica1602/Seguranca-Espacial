@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente científico – SpaceFire Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Assistente científico</h1>
+  <p class="sub">Pergunte sobre combustão em microgravidade. O assistente procura trechos na base curada de documentos da NASA e monta a resposta <b>só com esses trechos</b>, cada um com link para a fonte. Inferências e limites aparecem separados.</p>
+  <div class="info-box"><b>Como funciona:</b> recuperação de trechos por relevância (BM25 com sinônimos em português) e resposta extrativa – sem modelo de linguagem gerando texto livre. Se não houver evidência suficiente, o assistente diz isso em vez de inventar.</div>
+  <p class="sub">Experimente:</p>
+  <div class="sugestoes" id="sugestoes"></div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <form class="busca" id="form">
+    <label class="sr" for="pergunta">Sua pergunta</label>
+    <input id="pergunta" type="text" placeholder="Ex.: Como o oxigênio afeta a extinção da chama?" autocomplete="off" required>
+    <button class="botao" type="submit">Perguntar</button>
+  </form>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/pagina-assistente.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpaceFire Analytics – Segurança contra incêndios no espaço</title>
+  <meta name="description" content="Pesquise experimentos de combustão em microgravidade da NASA, converse com um assistente científico com fontes e explore comparações de dados.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <span class="selo">NASA Space Apps Challenge 2026</span><span class="selo">Chama em Queda Livre</span>
+    <h1>SpaceFire Analytics</h1>
+    <p class="sub">Pesquise experimentos de combustão em microgravidade da NASA, pergunte a um assistente científico e compare dados – sempre vendo <b>qual evidência sustenta cada conclusão</b>.</p>
+    <p><a class="botao" href="assistente.html">Perguntar ao assistente</a> <a class="botao sec" href="explorador.html">Explorar experimentos</a> <a class="botao sec" href="dados.html">Ver painel de dados</a></p>
+  </section>
+
+  <div class="indicadores" id="indicadores"></div>
+
+  <h2>Por que o fogo é diferente no espaço?</h2>
+  <div class="grade g3">
+    <article class="cartao"><div class="icone">🕯️</div><h3>Sem empuxo</h3><p>Na Terra o ar quente sobe e alimenta a chama. Em microgravidade isso quase não acontece: o oxigênio chega por difusão ou pela ventilação, e as chamas ficam esféricas, mais lentas e às vezes invisíveis.</p></article>
+    <article class="cartao"><div class="icone">💨</div><h3>A ventilação manda</h3><p>Fluxos de ar de poucos centímetros por segundo decidem se um material apaga ou continua queimando. Uma chama fraca pode crescer de repente se o fluxo aumentar.</p></article>
+    <article class="cartao"><div class="icone">🚀</div><h3>Ninguém pode sair</h3><p>Uma espaçonave é um volume fechado. Detectar cedo, entender a fumaça e escolher bem os materiais é questão de sobrevivência para a tripulação.</p></article>
+  </div>
+
+  <h2>O que você pode fazer aqui</h2>
+  <div class="grade">
+    <a class="cartao" href="explorador.html" style="text-decoration:none;color:inherit"><div class="icone">🔎</div><h3>Explorador de experimentos</h3><p>BASS, Saffire, SAME, FLEX, ACME e outros, com filtros, busca e comparação lado a lado.</p></a>
+    <a class="cartao" href="assistente.html" style="text-decoration:none;color:inherit"><div class="icone">🤖</div><h3>Assistente científico</h3><p>Respostas montadas só com trechos de documentos da NASA, separando fatos, inferências e limites.</p></a>
+    <a class="cartao" href="dados.html" style="text-decoration:none;color:inherit"><div class="icone">📊</div><h3>Laboratório de dados</h3><p>Filtros, gráficos Plotly, correlação, regressão e valores atípicos. Carregue seu próprio CSV.</p></a>
+    <a class="cartao" href="habitats.html" style="text-decoration:none;color:inherit"><div class="icone">🌙</div><h3>Lua e Marte</h3><p>O que já sabemos, o que ainda falta testar e por que a ISS não é a Lua.</p></a>
+  </div>
+
+  <h2>Como ler as informações</h2>
+  <p><span class="tipo fato">Fato citado</span> trecho resumido de um documento oficial, com link para o NTRS.</p>
+  <p><span class="tipo inferencia">Inferência</span> raciocínio da equipe a partir dos fatos; não é resultado da NASA.</p>
+  <p><span class="tipo lacuna">Lacuna</span> algo que os dados disponíveis não respondem.</p>
+  <p><span class="tipo simulado">Dado simulado</span> número criado para demonstrar o painel; não é medição.</p>
+  <div class="aviso-box"><b>Importante:</b> este site é um protótipo educacional e de pesquisa. Ele não substitui análises de engenharia nem é uma recomendação de segurança certificada pela NASA.</div>
+</main>
+<script type="module" src="js/layout.js"></script>
+<script type="module">
+  import { EXPERIMENTOS, todosTrechos } from './js/experimentos.js';
+  import { REFERENCIAS } from './js/referencias.js';
+  const ind = [
+    [EXPERIMENTOS.length, 'investigações catalogadas'],
+    [todosTrechos().length, 'trechos citáveis'],
+    [Object.keys(REFERENCIAS).length, 'documentos do NTRS'],
+    ['0', 'respostas sem fonte'],
+  ];
+  document.getElementById('indicadores').innerHTML = ind.map(([v, t]) => `<div class="indicador"><b>${v}</b><small>${t}</small></div>`).join('');
+</script>
+</body>
+</html>

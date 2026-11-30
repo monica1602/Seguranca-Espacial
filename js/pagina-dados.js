@@ -48,7 +48,10 @@ function atualizar() {
   const xs = L.map((l) => l[x]); const ys = L.map((l) => l[y]);
   const r = pearson(xs, ys); const reg = regressao(xs, ys);
   const ind = [[L.length.toLocaleString('pt-BR'), 'ensaios no filtro'], [fmt(media(ys)), `média de ${rot(y)}`], [fmt(r), 'correlação de Pearson (r)'], [reg ? fmt(reg.r2) : '–', 'R² da tendência linear']];
-  if (base.colunas.includes('resultado')) ind.splice(1, 0, [`${fmt(100 * L.filter((l) => l.resultado === 'chama sustentada').length / (L.length || 1), 0)}%`, 'com chama sustentada']);
+  if (base.colunas.includes('resultado')) {
+    const comRes = L.filter((l) => l.resultado !== null);
+    ind.splice(1, 0, [comRes.length ? `${fmt(100 * comRes.filter((l) => l.resultado === 'chama sustentada').length / comRes.length, 0)}%` : '–', 'com chama sustentada (entre ensaios com resultado)']);
+  }
   $('indicadores').innerHTML = ind.map(([v, t]) => `<div class="indicador"><b>${v}</b><small>${esc(t)}</small></div>`).join('');
 
   const forca = !Number.isFinite(r) ? 'indefinida' : Math.abs(r) < 0.2 ? 'muito fraca' : Math.abs(r) < 0.4 ? 'fraca' : Math.abs(r) < 0.6 ? 'moderada' : 'forte';

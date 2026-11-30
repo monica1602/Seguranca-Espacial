@@ -32,7 +32,7 @@ function preparar(dados, ehSimulado) {
   const op = (cols) => cols.map((c) => `<option value="${esc(c)}">${esc(rot(c))}</option>`).join('');
   $('x').innerHTML = op(num); $('y').innerHTML = op(num); $('cor').innerHTML = op(cat);
   if (num.includes('o2_pct')) $('x').value = 'o2_pct';
-  $('y').value = num.includes('taxa_propagacao_mm_s') ? 'taxa_propagacao_mm_s' : num[1] || num[0];
+  $('y').value = num.includes('taxa_propagacao_mm_s') ? 'taxa_propagacao_mm_s' : num.find((c) => c !== $('x').value) || num[0];
   if (cat.includes('material')) $('cor').value = 'material';
   atualizar();
 }

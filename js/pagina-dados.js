@@ -81,7 +81,7 @@ function graficos(L, x, y, cor, reg) {
       return { type: 'scatter', mode: 'markers', name: res, x: G.map((l) => l.fluxo_cm_s), y: G.map((l) => l.o2_pct), marker: { color: CORES[res], size: 7, opacity: 0.8 } };
     });
     Plotly.react('g-mapa', t, { ...TEMA, title: { text: simulado ? 'Fluxo × O₂ por resultado (simulado)' : 'Fluxo × O₂ por resultado', font: { size: 14 } }, xaxis: { title: 'Fluxo de ar (cm/s, escala log)', type: 'log', gridcolor: '#2a3d5e' }, yaxis: { title: 'O₂ (%)', gridcolor: '#2a3d5e' } }, CFG);
-  } else $('g-mapa').innerHTML = '<p style="padding:1rem">O mapa precisa das colunas <code>fluxo_cm_s</code>, <code>o2_pct</code> e <code>resultado</code>.</p>';
+  } else { Plotly.purge('g-mapa'); $('g-mapa').innerHTML = '<p style="padding:1rem">O mapa precisa das colunas <code>fluxo_cm_s</code>, <code>o2_pct</code> e <code>resultado</code>.</p>'; }
 
   const caixas = grupos.map((g) => ({ type: 'box', name: String(g ?? 'todos'), y: L.filter((l) => !cor || l[cor] === g).map((l) => l[y]), boxpoints: 'outliers' }));
   Plotly.react('g-caixa', caixas, { ...TEMA, showlegend: false, title: { text: `${rot(y)} por ${rot(cor)}`, font: { size: 14 } }, yaxis: { title: rot(y), gridcolor: '#2a3d5e' } }, CFG);

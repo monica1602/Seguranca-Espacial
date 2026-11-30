@@ -79,11 +79,12 @@ function graficos(L, x, y, cor, reg) {
 
   if (['fluxo_cm_s', 'o2_pct', 'resultado'].every((c) => base.colunas.includes(c))) {
     const CORES = { 'chama sustentada': '#34d399', 'extinção por baixo fluxo': '#38bdf8', 'extinção por sopro': '#f87171' };
-    const t = [...new Set(L.map((l) => l.resultado))].map((res) => {
-      const G = L.filter((l) => l.resultado === res);
+    const M = L.filter((l) => l.fluxo_cm_s > 0);
+    const t = [...new Set(M.map((l) => l.resultado))].map((res) => {
+      const G = M.filter((l) => l.resultado === res);
       return { type: 'scatter', mode: 'markers', name: res, x: G.map((l) => l.fluxo_cm_s), y: G.map((l) => l.o2_pct), marker: { color: CORES[res], size: 7, opacity: 0.8 } };
     });
-    Plotly.react('g-mapa', t, { ...TEMA, title: { text: simulado ? 'Fluxo × O₂ por resultado (simulado)' : 'Fluxo × O₂ por resultado', font: { size: 14 } }, xaxis: { title: 'Fluxo de ar (cm/s, escala log)', type: 'log', gridcolor: '#2a3d5e' }, yaxis: { title: 'O₂ (%)', gridcolor: '#2a3d5e' } }, CFG);
+    Plotly.react('g-mapa', t, { ...TEMA, title: { text: `${simulado ? 'Fluxo × O₂ por resultado (simulado)' : 'Fluxo × O₂ por resultado'}${L.length > M.length ? ` – ${L.length - M.length} ensaio(s) sem fluxo positivo omitido(s)` : ''}`, font: { size: 14 } }, xaxis: { title: 'Fluxo de ar (cm/s, escala log)', type: 'log', gridcolor: '#2a3d5e' }, yaxis: { title: 'O₂ (%)', gridcolor: '#2a3d5e' } }, CFG);
   } else { Plotly.purge('g-mapa'); $('g-mapa').innerHTML = '<p style="padding:1rem">O mapa precisa das colunas <code>fluxo_cm_s</code>, <code>o2_pct</code> e <code>resultado</code>.</p>'; }
 
   const caixas = grupos.map((g) => ({ type: 'box', name: String(g ?? 'todos'), y: L.filter((l) => !cor || l[cor] === g).map((l) => l[y]), boxpoints: 'outliers' }));

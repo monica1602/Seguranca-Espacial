@@ -4,6 +4,8 @@
 
 **Apresentação em slides:** [PowerPoint (.pptx)](apresentacao/SpaceFire-Analytics.pptx) · [PDF](apresentacao/SpaceFire-Analytics.pdf)
 
+**Vídeo de demonstração (2 min):** [SpaceFire-Analytics-video.mp4](apresentacao/SpaceFire-Analytics-video.mp4)
+
 Projeto para o NASA Space Apps Challenge 2026 (desafio “Chama em Queda Livre”). O site ajuda a encontrar pesquisas da NASA sobre combustão em microgravidade, a fazer perguntas sobre elas e a explorar dados. Além disso, mostra **quais evidências sustentam cada conclusão**.
 
 > **Aviso:** este é um projeto educacional e exploratório. Nenhuma informação aqui é recomendação de segurança certificada pela NASA. Os gráficos usam **dados simulados**, sempre identificados como tal.
